@@ -1,0 +1,1972 @@
+# Python Interview Preparation: 100 Questions & Answers
+| Questions | Topic                                          |
+| --------- | ---------------------------------------------- |
+| 1–10      | Python fundamentals                            |
+| 11–20     | Data structures and collections                |
+| 21–30     | Functions, decorators, generators and scope    |
+| 31–40     | Object-oriented programming                    |
+| 41–50     | Exceptions, files and context managers         |
+| 51–60     | Iterators, type hints and Pydantic             |
+| 61–70     | Async programming, concurrency and performance |
+| 71–80     | APIs and backend engineering                   |
+| 81–90     | Testing, debugging and code quality            |
+| 91–100    | GenAI engineering and production scenarios     |
+| 101–∞     | Mixed                                          |
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Section 1: Python Fundamentals (1–10)
+
+### 0. What are List, Tuple, Set, Dictionary, etc. the Same Type?
+
+No. In Python, **list, tuple, set, and dictionary are different types of collections**.
+
+### Collection Types
+
+### 1. List — `list`
+
+
+Stores multiple items of different datatypes. You can change, add, or remove items. Duplicates are allowed.
+
+```python
+fruits = ["apple", "banana", "apple"]
+
+print(fruits)
+```
+
+Output:
+
+```text
+['apple', 'banana', 'apple']
+```
+
+**Features:**
+- Ordered
+- Changeable (mutable)
+- Duplicates allowed
+- Access items using an index
+
+### 2. Tuple — `tuple`
+
+Like a list, but you cannot reassign its items after creation.
+
+```python
+colors = ("red", "blue", "green")
+
+print(colors)
+```
+
+Output:
+
+```text
+('red', 'blue', 'green')
+```
+
+**Features:**
+- Ordered
+- Unchangeable (immutable)
+- Duplicates allowed
+- Access items using an index
+
+### 3. Set — `set`
+
+Stores unique items only. Duplicate values are automatically removed.
+
+```python
+numbers = {1, 2, 2, 3}
+
+print(numbers)
+```
+
+Output:
+
+```text
+{1, 2, 3}
+```
+
+**Features:**
+- Unordered
+- Changeable (mutable)
+- No duplicate items
+- Cannot access items using an index
+
+### 4. Dictionary — `dict`
+
+Stores data as **key-value pairs**. Each key helps you find its value.
+
+```python
+student = {
+    "name": "Ali",
+    "age": 25
+}
+
+print(student["name"])
+print(student["age"])
+```
+
+Output:
+
+```text
+Ali
+25
+```
+
+A **collection** is a general term for something that holds multiple items.
+
+Examples:
+- List is a collection.
+- Tuple is a collection.
+- Set is a collection.
+- Dictionary is a collection.
+
+They serve a similar purpose, but their behavior is different.
+
+### Difference Between List, Tuple, Set, and Dictionary
+
+| Feature | List | Tuple | Set | Dictionary |
+|---|---|---|---|---|
+| Type | `list` | `tuple` | `set` | `dict` |
+| Syntax | `[]` | `()` | `{}` | `{key: value}` |
+| Stores multiple items | Yes | Yes | Yes | Yes |
+| Changeable | Yes | No | Yes | Yes |
+| Duplicates | Yes | Yes | No | Keys: No |
+| Ordered | Yes | Yes | No guaranteed order | Yes (insertion order) |
+| Access by index | Yes | Yes | No | No, access by key |
+| Main purpose | General collection | Fixed collection | Unique values | Key-value data |
+
+### 1. What is the difference between a `list` and a `tuple`?
+
+A list is mutable, while a tuple is immutable.
+
+```
+# List: Mutable (can be modified)
+items = [1, 2]
+items.append(3)
+
+print(items)  # Output: [1, 2, 3]
+
+# String: Immutable (cannot be modified directly)
+name = "Python"
+name = name + " 3"
+
+print(name)  # Output: Python 3
+```
+
+Real-world use: Use lists for changing collections and tuples for fixed records.
+
+### 2. What is the difference between `is` and `==`?
+
+- `==` compares values.
+- `is` checks whether two references point to the same object.
+
+```
+a = [1, 2]
+b = [1, 2]
+
+print(a == b)  # True  → Same values
+print(a is b)  # False → Different objects in memory
+```
+
+### 3. What are mutable and immutable objects?
+
+Mutable objects can be modified after creation. Immutable objects cannot.
+
+- Mutable: `list`, `dict`, `set`
+- Immutable: `int`, `str`, `tuple` (assuming its elements are immutable)
+
+```
+# List: Mutable (can be changed)
+items = [1, 2]
+items.append(3)
+
+print(items)  # Output: [1, 2, 3]
+
+# String: Immutable (cannot be changed directly)
+name = "Python"
+name = name + " 3"  # Creates a new string
+
+print(name)  # Output: Python 3
+```
+
+### 4. What are `*args` and `**kwargs`?
+
+`*args` collects extra positional arguments into a tuple. `**kwargs` collects extra keyword arguments into a dictionary.
+
+```
+def create_user(*args, **kwargs):
+    print(args)
+    print(kwargs)
+
+create_user("Ali", 30, role="developer")
+
+# Output:
+# ('Ali', 30)
+# {'role': 'developer'}
+```
+
+Use case: Flexible functions, wrappers, and framework integrations.
+
+### 5. What is the difference between `shallow copy` and `deep copy`?
+
+A shallow copy creates a new outer object but shares nested objects. A deep copy recursively copies nested objects.
+
+```
+import copy
+
+original = [[1, 2], [3, 4]]
+
+shallow = copy.copy(original)
+deep = copy.deepcopy(original)
+
+original[0].append(5)
+
+print(shallow)  # [[1, 2, 5], [3, 4]]
+print(deep)     # [[1, 2], [3, 4]]
+```
+
+### 6. What is the difference between `range()` and a list?
+
+`range()` represents a sequence of integers without storing every integer as a list. A list stores its elements in memory.
+
+```
+# range: Memory-efficient sequence of numbers
+numbers = range(1, 1_000_000)
+
+print(numbers)
+# Output: range(1, 1000000)
+
+print(numbers[0])  # Output: 1
+print(numbers[-1]) # Output: 999999
+print(numbers[999998]) # Output: 999999
+
+# list: Stores all numbers in memory
+small_list = list(range(1, 10))
+
+print(small_list)
+# Output: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+Use `range()` for efficient integer iteration.
+
+
+
+
+
+
+
+
+### 7. What is `None` in Python?
+
+`None` represents the absence of a value. Check it with `is None`.
+
+```
+# Assign None to result
+result = None
+
+# Check whether result has no value
+if result is None:
+    print("No result available")
+
+# Output:
+# No result available
+```
+
+### 8. What is the difference between `break`, `continue`, and `pass`?
+
+- `break`: exits the loop.
+- `continue`: skips to the next iteration.
+- `pass`: does nothing; it is a placeholder.
+
+### 9. What are list comprehensions?
+
+They provide a concise way to create lists from iterables / They help you create a list in fewer lines of code.
+
+```
+squares = [n * n for n in range(1, 6)]    # [1, 4, 9, 16, 25]
+```
+
+With a condition:
+
+```
+even_numbers = [n for n in range(10) if n % 2 == 0]
+```
+
+### 10. What is the difference between a `module` and a `package`?
+
+A module is generally a single Python file. A package organizes modules into a directory structure, commonly using `__init__.py` for regular packages.
+
+```
+app/
+    main.py
+    services/
+        __init__.py
+        user_service.py
+```
+
+## `Section 2: Data Structures and Collections (11–20)`
+
+### 11. How does a dictionary work internally?
+
+A dictionary stores data as key-value pairs. Python uses a hash (a number created from a key) to find the value quickly.
+
+Hash: A number Python calculates from a key to help find where its value is stored.
+
+Hash collision: When two different keys produce the same hash, Python handles it internally.
+
+```
+user = {"id": 101, "name": "Ali"}   
+print(user["name"])
+```
+
+Dictionary lookups are typically \\(O(1)\\) on average.
+
+
+
+### 12. Why must dictionary `keys` be hashable?
+
+Python needs a stable hash to locate a key. Immutable values such as strings and integers are common keys. Tuples can be keys if all their elements are hashable.
+
+```
+# Valid: Tuple can be used as a dictionary key
+data = {
+    (1, 2): "valid"
+}
+
+print(data)
+# Output: {(1, 2): 'valid'}
+
+print(data[(1, 2)])
+# Output: valid
+
+
+# Invalid: List cannot be used as a dictionary key
+data = {
+    [1, 2]: "invalid"
+}
+
+# Output:
+# TypeError: unhashable type: 'list'
+```
+
+### 13. What is a `set`, and when would you use it?
+
+A set stores unique hashable elements and supports efficient membership tests.
+
+```
+ids = [1, 2, 2, 3, 3]
+unique_ids = set(ids)
+# {1, 2, 3}
+```
+
+Use it to remove duplicates or compare collections.
+
+### 14. How do you remove duplicates while preserving order?
+
+```
+items = [3, 1, 3, 2, 1]
+unique_items = list(dict.fromkeys(items))
+print(unique_items)  # [3, 1, 2]
+```
+
+This works when the elements are hashable.
+
+### 15. What is the difference between a `list` and a `deque`?
+
+A list is efficient for appending and removing at the end. A `deque` is designed for efficient operations at both ends.
+
+```
+from collections import deque
+
+queue = deque([1, 2, 3])
+
+queue.append(4)      # Add to the end
+queue.popleft()      # Remove from the front
+
+print(queue)
+# deque([2, 3, 4])
+```
+
+Use case: Queues, task processing, and breadth-first search.
+
+### 16. What is `defaultdict`?
+
+`defaultdict` automatically creates a default value for a missing key.
+
+```
+from collections import defaultdict
+
+groups = defaultdict(list)
+
+groups["fruits"].append("Apple")
+groups["fruits"].append("Mango")
+
+print(groups)
+# Output: defaultdict(<class 'list'>, {'fruits': ['Apple', 'Mango']})
+```
+
+This simplifies grouping and counting operations.
+
+### 17. What is `Counter`?
+
+`Counter` counts occurrences of hashable elements.
+
+```
+from collections import Counter
+
+words = ["AI", "Python", "AI", "RAG"]
+
+print(Counter(words))
+
+Counter({'AI': 2, 'Python': 1, 'RAG': 1})
+```
+
+It is useful for frequency analysis and finding the most common items.
+
+### 18. How do you `merge` two dictionaries?
+
+```
+a = {"name": "Ali", "age": 30}
+b = {"age": 31, "city": "Bangalore"}
+
+merged = a | b
+
+print(merged)
+
+{'name': 'Ali', 'age': 31, 'city': 'Bangalore'}
+```
+
+Python 3.9+ supports the `|` operator. Duplicate keys take the value from the right-hand dictionary.
+
+### 19. What is `dictionary unpacking`?
+
+Dictionary unpacking combines mappings using `**`.
+
+```
+defaults = {"timeout": 10, "retries": 2}
+custom = {"timeout": 30}
+
+config = {**defaults, **custom}
+
+print(config)
+{'timeout': 30, 'retries': 2}
+```
+
+The custom timeout overrides the default.
+
+### 20. What is the difference between sorting a list and using `sorted()`?
+
+`list.sort()` modifies the original list and returns `None`. `sorted()` returns a new sorted list.
+
+```
+values = [4, 1, 3]
+
+new_values = sorted(values)
+print(new_values)
+print(values)
+
+values.sort()
+print(values)
+
+[1, 3, 4]
+[4, 1, 3]
+[1, 3, 4]
+```
+
+Both support `key` and `reverse` arguments.
+
+
+### 21. What is the difference between a `parameter` and an `argument`?
+
+- Parameter: A variable defined in a function.
+- Argument: The actual value passed to the function.
+
+```
+def greet(name):  # name is a parameter
+    print("Hello", name)
+
+greet("Ali")  # "Ali" is an argument
+```
+
+### 22. What is a `lambda function`?
+
+A lambda is a small, anonymous function written in one line.
+
+```
+square = lambda x: x * x
+
+print(square(5))  # 25
+```
+
+Use case: Simple operations with `sorted()`, `map()`, or `filter()`.
+
+### 23. What is the difference between `map()` and `filter()`?
+
+- `map()` applies a function to every item.
+- `filter()` keeps only items that satisfy a condition.
+
+```
+numbers = [1, 2, 3, 4]
+
+# Multiply each number by 2
+result = list(map(lambda x: x * 2, numbers))
+
+# Keep numbers greater than 2
+filtered = list(filter(lambda x: x > 2, numbers))
+
+print(result)    # [2, 4, 6, 8]
+print(filtered)  # [3, 4]
+```
+
+### 24. What is a `decorator`?
+
+A decorator adds extra behavior to a function without changing its original code.
+
+```
+def log_call(func):
+    def wrapper():
+        print("Function started")
+        func()
+    return wrapper
+
+
+@log_call
+def greet():
+    print("Hello!")
+
+
+greet()
+```
+
+Output:
+
+```
+Function started
+Hello!
+```
+
+Use case: Logging, authentication, timing and caching.
+
+### 25. What is a `iterator`?
+
+An `iterator` is an object that returns one item at a time using next().
+
+```
+numbers = [10, 20, 30]
+
+it = iter(numbers)
+
+print(next(it))
+print(next(it))
+print(next(it))
+
+Output:
+10
+20
+30
+```
+A `generator` produces values one at a time instead of creating all values at once.
+
+```
+def numbers():
+    yield 1
+    yield 2
+    yield 3
+
+
+for n in numbers():
+    print(n)
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+Use case: Processing large files or large datasets with less memory.
+
+### 26. What is the difference between `yield` and `return`?
+
+- `return` ends a function and sends back a result.
+- `yield` sends back a value and pauses the function so it can continue later.
+
+```
+def normal():
+    return 10
+
+
+def generate():
+    yield 10
+    yield 20
+
+
+print(normal())          # 10
+print(list(generate()))  # [10, 20]
+```
+
+### 27. What is variable `scope` in Python?
+
+Scope means where a variable can be accessed.
+
+- `Global`: Defined outside functions.
+- `Local`: Inside a function.
+- `Enclosing`: Defined in an outer function and used by an inner function.
+
+```
+name = "Ali"  # Global scope
+
+def outer():
+    message = "Hello"  # Enclosing scope
+
+    def greet():
+        greeting = "Welcome"  # Local scope
+        print(greeting, message, name)
+
+    greet()
+
+outer()
+
+Welcome Hello Ali
+```
+
+### 28. What are `global` and `nonlocal`?
+
+- `global` allows a function to reassign a global variable.
+- `nonlocal` allows an inner function to reassign a variable from its enclosing function.
+
+```
+count = 0  # Global variable
+
+def update():
+    global count
+    count = 10
+
+update()
+
+print(count)  # 10
+```
+
+Example of `nonlocal`:
+
+```
+def outer():
+    count = 0  # Enclosing variable
+
+    def inner():
+        nonlocal count
+        count += 1
+
+    inner()
+    print(count)
+
+outer()  # 1
+```
+
+### 29. What is a `closure`?
+
+A closure is an inner function that remembers variables from the outer function, even after the outer function has finished.
+
+```
+def multiplier(factor):
+    def multiply(number):
+        return number * factor
+
+    return multiply
+
+
+double = multiplier(2)
+
+print(double(5))  # 10
+```
+
+Here, `multiply()` remembers that `factor` is `2`.
+
+### 30. What is a `recursive` function?
+
+A recursive function calls itself to solve a smaller version of the same problem.
+
+```
+def factorial(n):
+    if n <= 1:
+        return 1
+
+    return n * factorial(n - 1)
+
+
+print(factorial(5))  # 120
+```
+
+The stopping condition prevents infinite recursion.
+
+## `Section 4: Object-Oriented Programming (31–40)`
+
+### 31. What is a class and an object?
+
+A class is a blueprint. An object is an instance created from that blueprint.
+
+```
+class User:
+    def __init__(self, name):
+        self.name = name
+
+user = User("Ali")
+
+print(user.name)  # Output: Ali
+```
+
+### 32. What is `self`?
+
+`self` refers to the current object. It allows methods to access that object's attributes and other methods.
+
+```
+class User:
+    def __init__(self, name):
+        self.name = name
+
+user = User("Ali")
+
+print(user.name)  # Output: Ali
+```
+
+### 33. What is `__init__()`?
+
+`__init__()` initializes an object when it is created.
+
+```
+class Product:
+    def __init__(self, name, price): # constructor in Python
+        self.name = name
+        self.price = price
+
+p = Product("Laptop", 50000)
+
+print(p.name)   # Output: Laptop
+print(p.price)  # Output: 50000
+```
+
+Strictly speaking, `__new__()` creates the object, while `__init__()` initializes it.
+
+### 34. What is inheritance?
+
+Inheritance allows one class to reuse or extend another class's functionality.
+
+```
+class Animal:
+    def speak(self):
+        print("Animal sound")
+
+
+class Dog(Animal):
+    pass
+
+
+Dog().speak()  # Output: Animal sound
+```
+
+### 35. What is `method overriding`?
+
+Method overriding occurs when a child class provides its own version of a parent class method.
+
+```
+class Animal:
+    def speak(self):
+        print("Animal sound")
+
+
+class Dog(Animal):
+    def speak(self):
+        print("Bark")
+
+
+Dog().speak()  # Output: Bark
+```
+
+### 36. What is `polymorphism`?
+
+Polymorphism means different objects can use the same method name but behave differently.
+
+```
+class Dog:
+    def speak(self):
+        print("Bark")
+
+
+class Cat:
+    def speak(self):
+        print("Meow")
+
+
+for animal in [Dog(), Cat()]:
+    animal.speak()
+```
+
+Output:
+
+```
+Bark
+Meow
+```
+
+### 37. What is `encapsulation`?
+
+Encapsulation means keeping data and related behavior together and controlling how data is accessed or changed.
+```
+class BankAccount:
+    def __init__(self):
+        self.__balance = 1000
+
+    def get_balance(self):
+        return self.__balance
+
+
+account = BankAccount()
+
+print(account.get_balance())  # Output: 1000
+```
+Double underscore (__) makes a variable harder to access directly, but it does not make it completely private.
+Remember: Double underscore means hide the variable's name, not completely protect the data.
+The double underscore triggers name mangling; it does not provide absolute privacy.
+
+### 38. What is `abstraction`?
+
+Abstraction hides implementation details and exposes only the required operations.
+
+```
+from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass
+
+
+class UpiPayment(Payment):
+    def pay(self, amount):
+        print(f"Paid {amount} using UPI")
+
+
+UpiPayment().pay(500)
+
+# Output: Paid 500 using UPI
+```
+### 39. What is the difference between `instance methods`, `class methods` and `static methods`?
+
+| Method          | Purpose                                  |
+| --------------- | ---------------------------------------- |
+| Instance method | Works with an object's data using `self` |
+| Class method    | Works with class-level data using `cls`  |
+| Static method   | Utility function grouped inside a class  |
+
+```
+class Student:
+    school = "ABC School"  # Class variable
+
+    def __init__(self, name):
+        self.name = name
+
+    # Instance method
+    def show_name(self):
+        print(self.name)
+
+    # Class method
+    @classmethod
+    def show_school(cls):
+        print(cls.school)
+
+    # Static method
+    @staticmethod
+    def greet():
+        print("Welcome to school!")
+
+
+s = Student("Ali")
+
+s.show_name()       # Output: Ali
+Student.show_school()  # Output: ABC School
+Student.greet()     # Output: Welcome to school!
+```
+### 40. What is `composition`, and how is it different from `inheritance`?
+
+- Inheritance: A class is a type of another class.
+- Composition: A class has a reference to another object and uses it.
+
+```
+class Vehicle:
+    def start(self):
+        print("Vehicle started")
+
+
+class Engine:
+    def start(self):
+        print("Engine started")
+
+
+class Car(Vehicle):  # Inheritance: Car IS-A Vehicle
+    def __init__(self):
+        self.engine = Engine()  # Composition: Car HAS-A Engine
+
+    def start_car(self):
+        self.engine.start()  # Composition: Call Engine method
+car = Car()
+
+car.start()      # Inheritance: Uses Vehicle's start() method
+# Output: Vehicle started
+
+car.start_car()  # Composition: Uses Engine's start() method
+# Output: Engine started
+```
+
+A car has an engine. Composition is useful when you want to combine independent components.
+
+## Section 5: Exceptions, Files and Context Managers (41–50)
+
+### 41. What is exception handling in Python?
+
+Exception handling allows a program to handle errors without crashing unexpectedly.
+
+```
+try:
+    result = 10 / 0  # Try to divide by zero
+
+except ZeroDivisionError:
+    print("Cannot divide by zero")  # Handle the exception
+
+Cannot divide by zero # output
+```
+
+### 42. What is the difference between `try`, `except`, `else` and `finally`?
+
+- `try`: Code that might cause an error.
+- `except`: Handles the error.
+- `else`: Runs if no error occurs.
+- `finally`: Runs whether an error occurs or not, barring process termination or similar exceptional circumstances.
+
+```
+try:
+    result = 10 / 2  # Try to divide 10 by 2
+
+except ZeroDivisionError:
+    print("Error")  # Runs if division by zero occurs
+
+else:
+    print(result)  # Runs if no exception occurs
+
+finally:
+    print("Finished")  # Always runs, whether an error occurs or not
+```
+
+Output:
+
+```
+5.0
+Finished
+```
+
+### 43. What is the difference between `raise` and `assert`?
+
+- `raise` explicitly raises an exception.
+- `assert` checks a condition, mainly for debugging and internal assumptions.
+
+```
+age = -1
+
+if age < 0:
+    raise ValueError("Age cannot be negative")  # Manually raise an exception
+
+assert age >= 0, "Age must be non-negative"  # Check condition; raise AssertionError if False
+```
+
+Do not use `assert` for input validation or security checks because Python can disable assertions.
+
+### 44. How do you create a custom exception?
+
+Create a class that inherits from `Exception`.
+
+```
+class InsufficientBalanceError(Exception):
+    pass
+
+balance = 100
+withdraw = 200
+
+if withdraw > balance:
+    raise InsufficientBalanceError("Insufficient balance")
+```
+
+Custom exceptions make application errors easier to understand and handle.
+
+### 45. What is the difference between syntax errors and runtime errors?
+
+- Syntax error: Python cannot understand the code structure.
+- Runtime error: The code starts running but encounters a problem.
+
+```
+# SyntaxError# if True print("Hello")# Runtime errorprint(10 / 0)  # ZeroDivisionError
+```
+
+### 46. How do you read a file in Python?
+
+Use `open()` with a context manager.
+
+```
+with open("data.txt", "r", encoding="utf-8") as file:
+    content = file.read()
+
+print(content)
+```
+
+The `with` statement closes the file automatically.
+
+### 47. What are the different file modes?
+
+| Mode  | Meaning                              |
+| ----- | ------------------------------------ |
+| `"r"` | Read an existing file                |
+| `"w"` | Write; replaces existing contents    |
+| `"a"` | Append to the file                   |
+| `"x"` | Create a new file; fail if it exists |
+| `"b"` | Binary mode, such as `"rb"`          |
+| `"+"` | Read and write, such as `"r+"`       |
+
+Example:
+
+```
+with open("log.txt", "a", encoding="utf-8") as file:    file.write("Application started\n")
+```
+
+### 48. What is a context manager?
+
+A context manager manages setup and cleanup automatically, commonly through the `with` statement.
+
+```
+with open("data.txt", "r") as file:    content = file.read()
+```
+
+It helps ensure resources are released even when an exception occurs.
+
+### 49. What are `__enter__()` and `__exit__()`?
+
+They are special methods commonly used to implement a context manager.
+
+- `__enter__()` runs when entering the `with` block.
+- `__exit__()` runs when leaving the block.
+
+```
+class Demo:
+    def __enter__(self):
+        print("Start")
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        print("Cleanup")
+
+with Demo():
+    print("Working")
+```
+
+Output:
+
+```
+Start
+Working
+Cleanup
+```
+
+### 50. How do you log errors in a Python application?
+
+Use the built-in `logging` module instead of relying only on `print()`.
+
+```
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    logging.exception("Calculation failed")
+
+Out Put:
+ERROR:root:Calculation failed
+Traceback (most recent call last):
+  ...
+ZeroDivisionError: division by zero
+```
+
+`logging.exception()` includes exception information when called inside an exception handler.
+
+Use appropriate log levels: `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`.
+
+## Section 6: Iterators, Type Hints and Pydantic (51–60)
+
+### 51. What is an iterable?
+
+An iterable is an object you can loop over, such as a list, tuple, string or dictionary.
+
+```
+for item in ["AI", "RAG", "LLM"]:    print(item)
+```
+
+An iterable can provide an iterator through `iter()`.
+
+### 52. What is an iterator?
+
+An iterator returns one item at a time using `next()`.
+
+```
+items = iter(["AI", "RAG", "LLM"])
+
+print(next(items))  # AI
+print(next(items))  # RAG
+```
+
+When no items remain, `next()` raises `StopIteration`.
+
+### 53. What is the difference between an iterable and an iterator?
+
+- Iterable: Something you can get an iterator from.
+- Iterator: Something that gives you the next item on request.
+
+```
+numbers = [1, 2, 3]  # Iterable
+
+iterator = iter(numbers)
+
+print(next(iterator))  # 1
+print(next(iterator))  # 2
+```
+
+A list can create multiple independent iterators. An iterator generally keeps its current position.
+
+### 54. What are type hints?
+
+Type hints describe the expected types of function parameters and return values.
+
+```
+def add(a: int, b: int) -> int:    return a + bprint(add(2, 3))  # 5
+```
+
+They improve readability and help tools detect potential mistakes. Python does not automatically enforce ordinary type hints at runtime.
+
+### 55. What is the difference between `list` and `List` in type hints?
+
+Modern Python supports built-in generic types such as `list[int]`. Older code often uses `typing.List[int]`.
+
+```
+# Modern Python
+def get_scores() -> list[int]:
+    return [80, 90, 95]
+```
+
+For Python 3.9 and later, prefer `list[int]` for most new code.
+
+### 56. What is `Optional` in Python type hints?
+
+`Optional[str]` means a value can be a string or `None`.
+
+```
+def get_name(name: str | None) -> str:
+    return name if name is not None else "Guest"
+
+print(get_name(None))  # Guest
+```
+
+`str | None` is the modern syntax in Python 3.10 and later.
+
+### 57. What is Pydantic?
+
+Pydantic is a Python library that validates data against a model and can convert supported input values into the declared types.
+
+```
+from pydantic import BaseModel
+
+class User(BaseModel):
+    name: str
+    age: int
+
+user = User(name="Ali", age="30")
+
+print(user.age)  # 30
+```
+
+Pydantic is useful for API requests, configuration, and validating structured LLM outputs.
+
+### 58. What is the difference between a Python `dataclass` and a `Pydantic` model?
+
+- `dataclass` reduces boilerplate when creating data-holding classes | saves you from writing extra code when creating a class to store data.
+- `Pydantic` adds validation and data parsing based on declared fields.
+
+```
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+s = Student("John", 25)
+
+
+from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    age: int
+
+s = Student("John", 25)
+```
+```
+from dataclasses import dataclass
+from pydantic import BaseModel
+
+@dataclass
+class Product:
+    price: float
+
+class ProductModel(BaseModel):
+    price: float
+
+p1 = Product(price="10")       # Stores the string
+p2 = ProductModel(price="10")  # Converts to 10.0
+
+print(type(p1.price).__name__)  # str
+print(type(p2.price).__name__)  # float
+```
+### 59. What is a `TypedDict`?
+
+`TypedDict` tells you which keys a dictionary should have and what type of values they should contain.
+
+
+```
+from typing import TypedDict
+
+class User(TypedDict):
+    name: str
+    age: int
+
+user: User = {"name": "Ali", "age": 30}
+
+# name must contain a string
+# age should contain an integer
+```
+
+Unlike Pydantic, `TypedDict` does not automatically validate dictionary data at runtime.
+
+### 60. How do you validate an `LLM` response using `Pydantic`?
+
+Define a model for the expected output and validate the returned data.
+
+```
+from pydantic import BaseModel
+
+class Answer(BaseModel):
+    answer: str
+    confidence: float
+
+raw_response = {
+    "answer": "RAG retrieves relevant documents.",
+    "confidence": 0.95
+}
+
+result = Answer.model_validate(raw_response)
+
+print(result.answer)
+
+Out Put:
+RAG retrieves relevant documents.
+```
+
+In production, also check that confidence falls within the intended range, for example `0.0` to `1.0`, and handle validation errors.
+
+## Section 7: Async Programming, Concurrency and Performance (61–70)
+
+### 61. What is the difference between `synchronous` and `asynchronous` programming?
+
+- Synchronous: A task generally waits for the current operation to finish before moving on.
+- Asynchronous: A task can pause while waiting for I/O, allowing other tasks to run.
+
+```
+import asyncio
+
+async def fetch_data():
+    await asyncio.sleep(1)
+    return "Data received"
+
+async def main():
+    result = await fetch_data()
+    print(result)
+
+asyncio.run(main())
+```
+
+### 62. What are `async` and `await`?
+
+- `async def` defines a coroutine function | creates a function that can pause and resume.
+- `await` waits for a task to finish while allowing other tasks to run.
+
+```
+import asyncio
+
+async def task():
+    await asyncio.sleep(1)
+    return "Done"
+
+print(asyncio.run(task()))
+```
+`async` alone does not make CPU-heavy work faster.
+
+### 63. What is a `coroutine`?
+
+A coroutine is an asynchronous computation that can pause and resume.
+
+```
+import asyncio
+
+async def greet():
+    return "Hello"
+
+async def main():
+    message = await greet()
+    print(message)
+
+asyncio.run(main())
+
+Output :
+Hello
+```
+
+Calling `greet()` creates a coroutine object; it needs to be awaited or scheduled to run.
+
+### 64. What is the difference between concurrency and parallelism?
+
+- Concurrency: Multiple tasks make progress during overlapping periods.
+- Parallelism: Multiple tasks execute at the same time.
+
+Async programming commonly supports concurrency. Multiprocessing can support parallel execution across CPU cores.
+
+### 65. What is the difference between threading and multiprocessing?
+
+| Threading                         | Multiprocessing                                         |
+| --------------------------------- | ------------------------------------------------------- |
+| Multiple threads in one process   | Multiple processes                                      |
+| Often useful for I/O-bound tasks  | Often useful for CPU-bound tasks                        |
+| Threads share process memory      | Processes have separate memory spaces by default        |
+| Shared data needs synchronization | Data exchange usually requires inter-process mechanisms |
+
+For typical CPython builds, the GIL limits simultaneous execution of Python bytecode by threads. Free-threaded builds and native extensions can change this behavior.
+
+### 66. How do you run multiple asynchronous tasks together?
+
+Use `asyncio.gather()` to run awaitables concurrently and collect their results.
+
+```
+import asyncio
+
+async def fetch(number):
+    await asyncio.sleep(1)
+    return f"Result {number}"
+
+async def main():
+    results = await asyncio.gather(
+        fetch(1),
+        fetch(2),
+        fetch(3)
+    )
+    print(results)
+
+asyncio.run(main())
+
+output
+['Result 1', 'Result 2', 'Result 3']
+```
+
+Independent I/O operations can overlap instead of waiting for each one sequentially.
+
+### 67. What is a race condition?
+
+A `race condition` occurs when the result depends on the timing or order of concurrent operations.
+
+```
+import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increment():
+    global counter
+
+    for _ in range(1000):
+        with lock:
+            counter += 1
+
+threads = [
+    threading.Thread(target=increment)
+    for _ in range(5)
+]
+
+for thread in threads:
+    thread.start()
+
+for thread in threads:
+    thread.join()
+
+print(counter)  # 5000
+```
+
+The lock protects the shared counter update.
+
+### 68. What is caching?
+
+`Caching` stores previously computed results so repeated requests can be served faster.
+
+```
+from functools import lru_cache
+
+@lru_cache(maxsize=128)
+def square(n):
+    print("Calculating...")
+    return n * n
+
+print(square(4))  # Calculates
+print(square(4))  # Uses cached result
+```
+
+Use caching when the inputs and results are suitable for reuse. Consider expiration, memory limits and stale data.
+
+### 69. How do you measure execution time in Python?
+
+Use `time.perf_counter()` for elapsed-time measurement.
+
+```
+import time
+
+start = time.perf_counter()
+
+sum(range(1_000_000))
+
+elapsed = time.perf_counter() - start
+
+print(f"Time taken: {elapsed:.4f} seconds")
+```
+
+For serious optimization, benchmark realistic workloads and profile the code before changing it.
+
+### 70. How do you process a large dataset efficiently?
+
+Avoid loading everything into memory when you can process it in chunks or stream items.
+
+```
+def read_numbers():
+    for number in range(1_000_000):
+        yield number
+
+total = sum(read_numbers())
+
+print(total)
+```
+
+Generators, database pagination, streaming APIs and batch processing can reduce memory usage.
+
+## Section 8: APIs and Backend Engineering (71–80)
+
+### 71. What is an API?
+
+An API allows two software applications to communicate with each other.
+
+For example, a Python application can call an AI provider's API to send a prompt and receive an answer.
+
+```
+import requests
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users/1",
+    timeout=10
+)
+
+response.raise_for_status()
+
+print(response.json()["name"])
+```
+
+### 72. What is the difference between GET and POST?
+
+- `GET`: Usually retrieves data.
+- `POST`: Usually submits data or creates a resource.
+
+```
+import requests
+
+# Retrieve data
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users/1",
+    timeout=10
+)
+
+# Submit data
+response = requests.post(
+    "https://jsonplaceholder.typicode.com/posts",
+    json={
+        "title": "Python",
+        "body": "Learning APIs",
+        "userId": 1
+    },
+    timeout=10
+)
+```
+
+GET requests should generally not change server state. POST requests can create or modify data.
+
+### 73. What is the difference between PUT and PATCH?
+
+- `PUT`: Usually replaces a resource representation.
+- `PATCH`: Updates selected parts of a resource.
+
+Example:
+```
+PUT /users/10
+Content-Type: application/json
+
+{"name": "Ali", "city": "Bangalore"}
+```
+```
+PATCH /users/10
+Content-Type: application/json
+
+{"city": "Delhi"}
+```
+Exact behavior depends on the API's contract.
+
+### 74. What are HTTP status codes?
+
+HTTP status codes indicate the result of an API request.
+
+| Code  | Meaning                            |
+| ----- | ---------------------------------- |
+| `200` | Request successful                 |
+| `201` | Resource created                   |
+| `400` | Invalid request                    |
+| `401` | Authentication required or invalid |
+| `403` | Access forbidden                   |
+| `404` | Resource not found                 |
+| `429` | Too many requests                  |
+| `500` | Server error                       |
+
+### 75. What is the difference between authentication and authorization?
+
+- Authentication: Checks who you are.
+- Authorization: Checks what you are allowed to do.
+
+Example: Logging in verifies your identity; checking whether you can delete a customer record verifies your permission.
+
+### 76. What is FastAPI?
+
+FastAPI is a Python framework for building APIs. It supports type hints, request validation, asynchronous endpoints and automatic API documentation.
+
+Run the application with an ASGI server such as Uvicorn.
+
+### 77. What is the difference between FastAPI and Flask?
+
+| FastAPI                                                   | Flask                                                      |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| Strong integration with type hints and request validation | Minimal framework with flexible design                     |
+| Generates OpenAPI documentation automatically             | Usually requires additional setup for API documentation    |
+| Supports async endpoints                                  | Supports async views, with different execution constraints |
+| Good fit for typed APIs and AI services                   | Good fit for simple web apps and flexible services         |
+
+Both can be used to build production applications.
+
+### 78. How do you handle API timeouts and retries?
+
+Set a timeout and retry only when appropriate. Use backoff to avoid repeatedly hitting an overloaded service.
+
+For POST requests, retry only when the operation is safe to repeat or protected by an idempotency mechanism.
+
+### 79. How do you manage API keys securely?
+
+Store secrets in environment variables or a secret manager rather than hardcoding them.
+
+For local development, a `.env` file can be convenient if it is excluded from version control. Rotate exposed keys and never log secrets.
+
+### 80. How do you connect Python to a database? `2026-10-21 2:01 PM Wednesday`
+
+Use a database driver or ORM. Always use parameterized queries rather than building SQL with string concatenation.
+
+Parameterized queries help prevent SQL injection. Production applications should also handle transactions, connection management and database errors.
+```
+import sqlite3
+
+# Connect to database
+conn = sqlite3.connect("mydatabase.db")
+cursor = conn.cursor()
+
+# Create a table
+cursor.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)")
+
+# Insert data
+cursor.execute("INSERT INTO users VALUES (1, 'Ali')")
+
+# Fetch data
+cursor.execute("SELECT * FROM users")
+print(cursor.fetchall())
+
+# Close connection
+conn.close()
+```
+
+## Section 9: Testing, Debugging and Code Quality (81–90)
+
+### 81. What is unit testing?
+
+Unit testing checks a small piece of code, such as a function, independently.
+
+Run the test with a test runner such as `pytest`.
+
+
+### 82. What is the difference between unit testing and integration testing?
+
+Answer:
+
+- Unit testing: Tests one small part of the code independently, such as a single function.
+- Integration testing: Tests whether multiple components work correctly together.
+
+Example:
+
+```
+def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(2, 3) == 5
+```
+
+Here, `test_add()` is a unit test because it tests one function.
+
+An integration test might check whether an API correctly calls a database and returns the expected result.
+
+### 83. What is mocking in Python, and why is it used in testing?
+
+Answer:
+
+Mocking means replacing a real dependency with a fake object during testing.
+
+It is useful when a function depends on an external API, database, or other service that we don't want to call during the test.
+
+Example:
+
+```
+from unittest.mock import Mock
+
+payment_api = Mock()
+payment_api.pay.return_value = "Success"
+
+result = payment_api.pay(100)
+
+assert result == "Success"
+```
+
+Here, `Mock()` simulates the payment API without making a real payment.
+
+### 83. How do you debug a Python program when it produces an unexpected result?
+
+Answer:
+
+I follow these steps:
+
+1. Reproduce the issue.
+2. Read the error message or traceback.
+3. Check variable values and the execution flow.
+4. Use a debugger or logging to identify the problem.
+5. Fix the issue and run tests again.
+
+Example using logging:
+
+```
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+
+def divide(a, b):
+    logging.debug("a=%s, b=%s", a, b)
+
+    if b == 0:
+        logging.error("Cannot divide by zero")
+        return None
+
+    return a / b
+
+print(divide(10, 0))
+```
+
+The log shows the input values. The division still raises `ZeroDivisionError`, which helps identify the problem.
+
+### 85. What is the difference between `assert` and `raise` in Python?
+
+Answer:
+
+- `assert` checks whether a condition is true. It is mainly useful for debugging and checking assumptions.
+- `raise` explicitly raises an exception when an error condition occurs.
+
+Example:
+
+```
+age = -5assert age >= 0, "Age cannot be negative"
+```
+
+Using `raise`:
+
+```
+age = -5if age < 0:    raise ValueError("Age cannot be negative")
+```
+
+Interview tip: Do not use `assert` for important input validation because Python can disable assertions when run with optimization. Use `raise ValueError` for validation that must always happen.
+
+### 86. What is code quality, and how do you improve it in Python?
+
+Answer:
+
+Code quality means writing code that is easy to understand, test, maintain, and modify.
+
+I improve code quality by:
+
+- Using meaningful variable and function names.
+- Keeping functions small and focused.
+- Avoiding repeated code.
+- Handling exceptions properly.
+- Adding type hints and docstrings where useful.
+- Writing unit tests.
+- Using tools such as `ruff` or `pylint` to identify code issues and `pytest` to run tests.
+
+Example:
+
+Poor-quality code:
+
+```
+def calc(a, b):    return a * b
+```
+Improved code:
+```
+def calculate_total_price(
+    price: float,
+    quantity: int
+) -> float:
+    """Calculate the total price for a given quantity."""
+    return price * quantity
+
+print(calculate_total_price(100.0, 3))
+```
+The improved version uses a meaningful function name, descriptive parameters, and type hints.
+Interview revision tip: Focus on explaining not just what each concept means, but also when you would use it in a real project.
+
+## Python Interview Questions: Testing, Debugging and Code Quality
+
+### 87. What is the difference between `unittest` and `pytest`?
+
+Answer:
+
+- `unittest` is Python’s built-in testing framework.
+- `pytest` is a popular testing framework with simpler syntax.
+
+Example using `pytest`:
+
+```
+def test_add():    assert 2 + 3 == 5
+```
+
+### 88. What is a fixture in `pytest`?
+
+Answer: A fixture provides reusable test data or setup for tests.
+
+Example:
+
+```
+import pytest@pytest.fixturedef number():    return 10def test_number(number):    assert number == 10
+```
+
+### 89. What is a traceback in Python?
+
+Answer: A traceback shows where an error occurred and helps us find the problem.
+
+Example:
+
+```
+x = 10 / 0
+```
+
+This raises `ZeroDivisionError`. The traceback shows the line that caused it.
+
+### 90. What is the difference between debugging and logging?
+
+Answer:
+
+- Debugging: Helps us investigate a problem step by step.
+- Logging: Records messages about what happens while a program runs.
+
+Example:
+
+```
+import logginglogging.basicConfig(level=logging.DEBUG)logging.debug("Program started")
+```
+
+Logging helps us understand program execution without stopping it.
+
+# Python Interview Questions 91–100: GenAI Engineering and Production Scenarios
+
+These are intermediate-level interview questions with short, simple answers and easy Python examples.
+
+### 91. How do you call an LLM API using Python?
+
+Answer: We use an HTTP client or an SDK to send a prompt to an LLM and receive its response.
+
+```
+from openai import OpenAI
+
+client = OpenAI()
+
+response = client.responses.create(
+    model="gpt-4.1-mini",
+    input="What is RAG?"
+)
+
+print(response.output_text)
+```
+
+### 92. What is RAG, and why is it used?
+
+Answer: RAG stands for Retrieval-Augmented Generation. It retrieves relevant information from documents and provides it to the LLM to generate a better-grounded answer.
+
+Example:
+
+```
+question = "What is the return policy?"
+context = "Customers can return items within 30 days."
+
+prompt = f"Answer using this context: {context}\nQuestion: {question}"
+
+print(prompt)
+```
+
+### 93. How do you handle errors when calling an LLM API?
+
+Answer: Use `try-except` to handle errors such as network failures or API errors.
+
+```
+try:
+    result = call_llm("Explain Python")
+except Exception as e:
+    print("API call failed:", e)
+```
+
+Here, `call_llm()` represents your API-calling function.
+
+### 94. What is structured output in an LLM application?
+
+Answer: Structured output means getting a response in a defined format, such as JSON, instead of free-form text.
+
+```
+import jsonresponse = '{"intent": "order_status"}'data = json.loads(response)print(data["intent"])
+```
+
+Output:
+
+```
+order_status
+```
+
+### 95. How do you reduce LLM API latency?
+
+Answer: Latency means the time taken to get a response. We can reduce it by using faster models, shorter prompts, and streaming.
+
+```
+prompt = "Explain RAG in 2 sentences."
+```
+
+A shorter prompt can reduce processing time.
+
+### 96. How do you control LLM API cost?
+
+Answer: Track token usage, limit output tokens, and use an appropriate model.
+
+```
+max_tokens = 100
+```
+
+Limiting output tokens helps control response length and cost.
+
+### 97. How do you process multiple documents efficiently?
+
+Answer: Process documents in batches and handle failures separately.
+
+```
+documents = ["doc1", "doc2", "doc3"]
+
+for document in documents:
+    try:
+        print("Processing:", document)
+    except Exception as e:
+        print("Failed:", e)
+```
+
+In real applications, place the document-processing operation inside the `try` block so individual failures can be handled.
+
+### 98. How do you prevent prompt injection in a RAG application?
+
+Answer: Treat retrieved documents as untrusted data, validate tool inputs, and enforce security rules in Python code.
+
+```
+allowed_tools = ["search_products", "get_order"]tool = "delete_database"if tool not in allowed_tools:    print("Tool not allowed")
+```
+
+This prevents unapproved tools from being executed through this check.
+
+### 99. How do you handle errors in a GenAI application?
+
+Answer: Use exceptions, timeouts, limited retries, and logs to identify failures.
+
+```
+try:    result = 10 / 0except ZeroDivisionError:    print("Calculation failed")
+```
+
+In production, also handle API failures and avoid exposing sensitive details to users.
+
+### 100. How do you make a GenAI application production-ready?
+
+Answer: Add security, validation, testing, logging, error handling, and cost monitoring.
+
+```
+def get_answer(question):
+    if not question.strip():
+        raise ValueError("Question cannot be empty")
+
+    return "Answer generated"
+
+print(get_answer("What is RAG?"))
+```
+
+This example validates input. A real application also needs authentication, API integration, monitoring, and tests.
+
+Quick correction to align with your original 100-question document: Questions 92–94 cover JSON validation, Pydantic, and retries, respectively. The earlier examples introduced different topics under those numbers.
+
+### 101. What is join ? 
+
+In Python, join() is used to combine multiple strings into one string.
+```
+words = ["Hello", "World"]
+
+result = " ".join(words)
+
+print(result)
+
+Output:
+Hello World
+```
