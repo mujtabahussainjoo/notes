@@ -1,3 +1,542 @@
+# AI Application – AWS EKS CI/CD Deployment Guide
+
+## 1. Objective
+
+Deploy an AI application on AWS using a production-oriented CI/CD pipeline.
+
+**Technology stack:**
+- AWS EKS – Kubernetes orchestration
+- AWS ECR – Docker image registry
+- Jenkins – Continuous Integration (CI)
+- Docker BuildKit – Container image building
+- Helm – Kubernetes application package management
+- ArgoCD – Continuous Deployment (CD) and GitOps
+- GitHub – Source code and GitOps repository
+- FastAPI – AI Backend
+- Next.js – AI Frontend
+- PostgreSQL – Database
+
+**AWS Region:** `ap-south-1` (Mumbai)
+
+**Existing EKS Cluster:** `shopilotai`
+
+---
+
+# 2. Overall Architecture
+
+```text
+                    DEVELOPER
+                        |
+                        v
+                  GITHUB REPOSITORY
+                        |
+                   Webhook Trigger
+                        |
+                        v
+              +----------------------+
+              | AWS EKS: shopilotai  |
+              |                      |
+              |  Namespace: jenkins  |
+              |                      |
+              |  Jenkins Controller |
+              |         |            |
+              |  Temporary Agents    |
+              |         |            |
+              |      BuildKit        |
+              |         |            |
+              |       Trivy           |
+              +----------|-----------+
+                         |
+                         v
+                    AWS ECR
+               +----------------+
+               | Backend Image  |
+               | Frontend Image |
+               +----------------+
+                         |
+                         v
+                 GITOPS REPOSITORY
+                         |
+                         v
+              +----------------------+
+              | AWS EKS: shopilotai  |
+              |                      |
+              |  Namespace: argocd   |
+              |                      |
+              |       ArgoCD         |
+              |          |           |
+              |          v           |
+              |  Namespace: ai-app   |
+              |                      |
+              |    FastAPI Backend   |
+              |    Next.js Frontend  |
+              |    PostgreSQL/RDS    |
+              +----------------------+
+```
+
+For this initial implementation, Jenkins, ArgoCD and the AI application will share the existing EKS cluster but run in separate namespaces.
+
+---
+
+# 3. Step-by-Step Implementation
+
+## Step 1 – Verify EKS Compute Capacity
+
+**Purpose:** Ensure Kubernetes has worker nodes available to run Jenkins, ArgoCD and the AI application.
+
+**Where:** Ubuntu Terminal
+
+Connect to AWS:
+
+```bash
+aws eks update-kubeconfig \
+  --region ap-south-1 \
+  --name shopilotai
+```
+
+Check worker nodes:
+
+```bash
+kubectl get nodes
+```
+
+Expected output:
+
+```text
+NAME                         STATUS
+ip-10-0-1-100.ec2.internal   Ready
+ip-10-0-2-100.ec2.internal   Ready
+```
+
+Check system Pods:
+
+```bash
+kubectl get pods -A
+```
+
+**Success criteria:**
+- At least one worker node is Ready.
+- System Pods are healthy.
+- Kubernetes can schedule workloads.
+
+Do not proceed with Jenkins installation until compute capacity is available.
+
+## Step 2 – Create AWS ECR Repositories
+
+**What is ECR?**
+
+Amazon Elastic Container Registry is a managed Docker image repository.
+
+It stores Docker images built by Jenkins. Kubernetes later downloads these images to run your application.
+
+**Where:** AWS Console
+
+Navigation:
+
+```text
+AWS Console
+  → Elastic Container Registry
+  → Private repositories
+  → Create repository
+```
+
+Create two repositories:
+
+| Repository | Purpose |
+|---|---|
+| shopilotai-backend | FastAPI backend image |
+| shopilotai-frontend | Next.js frontend image |
+
+Recommended settings:
+
+- Visibility: Private
+- Tag mutability: Immutable
+- Image scanning: Scan on push, where available
+
+Alternatively, create them using AWS CLI:
+
+```bash
+aws ecr create-repository \
+  --repository-name shopilotai-backend \
+  --region ap-south-1
+
+aws ecr create-repository \
+  --repository-name shopilotai-frontend \
+  --region ap-south-1
+```
+
+---
+
+## Step 3 – Install Helm
+
+**What is Helm?**
+
+Helm is a Kubernetes package manager.
+
+It simplifies the installation, configuration, upgrading and removal of Kubernetes applications.
+
+Without Helm, you may need to manually create and maintain multiple Kubernetes YAML files for Jenkins and ArgoCD.
+
+With Helm, you can install an entire application using a chart and configuration values.
+
+**Example:**
+
+Instead of manually creating Jenkins Deployments, Services, ConfigMaps, Secrets and PersistentVolumeClaims, you can install Jenkins using an existing Helm chart.
+
+**Where:** Ubuntu Terminal
+
+Install Helm:
+
+```bash
+sudo apt update
+
+sudo apt install -y curl gpg apt-transport-https
+```
+
+Add the official Helm repository:
+
+```bash
+curl https://baltocdn.com/helm/signing.asc \
+  | gpg --dearmor \
+  | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
+
+sudo apt-get install -y helm
+```
+
+Verify:
+
+```bash
+helm version
+```
+
+---
+
+## Step 4 – Install Jenkins Inside EKS
+
+**What is Jenkins?**
+
+Jenkins is the Continuous Integration (CI) server.
+
+It automates:
+- Source code checkout.
+- Dependency installation.
+- Unit testing.
+- Code quality checks.
+- Docker image building.
+- Security scanning.
+- Pushing images to ECR.
+
+**Where:** EKS Cluster `shopilotai`
+
+Create a namespace:
+
+```bash
+kubectl create namespace jenkins
+```
+
+Add the official Jenkins Helm repository:
+
+```bash
+helm repo add jenkins https://charts.jenkins.io
+
+helm repo update
+```
+
+Inspect the chart:
+
+```bash
+helm show values jenkins/jenkins
+```
+
+Before installing, configure:
+- Persistent EBS storage.
+- Jenkins service account and IAM permissions.
+- Controller resource requests and limits.
+- Kubernetes plugin.
+- HTTPS access strategy.
+- Pod scheduling on EC2-backed capacity, not Fargate.
+
+Install Jenkins using the configured Helm values:
+
+```bash
+helm install jenkins jenkins/jenkins \
+  --namespace jenkins \
+  --values jenkins-values.yaml
+```
+
+Verify:
+
+```bash
+kubectl get pods -n jenkins
+```
+
+Jenkins should run as a Kubernetes Pod.
+
+### Jenkins Controller vs Build Agents
+
+**Jenkins Controller:**
+- Manages pipelines.
+- Schedules jobs.
+- Stores job configurations.
+- Coordinates build agents.
+
+**Jenkins Build Agents:**
+- Run pipeline steps.
+- Install dependencies.
+- Execute tests.
+- Build images.
+- Perform scans.
+
+Build agents should be created dynamically as temporary Kubernetes Pods.
+
+---
+
+## Step 5 – Configure Docker BuildKit
+
+**What is BuildKit?**
+
+BuildKit is a modern container image build engine.
+
+It builds Docker-compatible OCI images without requiring a traditional Docker daemon.
+
+**Where:** Jenkins Kubernetes Build Agent Pods inside EKS.
+
+Configure:
+- BuildKit client (`buildctl` or compatible Buildx client).
+- BuildKit daemon (`buildkitd`).
+- Secure registry authentication.
+- AWS ECR access.
+
+The pipeline will use BuildKit to build:
+
+```text
+shopilotai-backend:<git-commit-sha>
+shopilotai-frontend:<git-commit-sha>
+```
+
+Push the images to AWS ECR.
+
+**Security:** Prefer rootless BuildKit where supported. Avoid unrestricted privileged containers and Docker socket mounting.
+
+---
+
+## Step 6 – Install ArgoCD Inside EKS
+
+### What is ArgoCD?
+
+ArgoCD is a Kubernetes Continuous Deployment (CD) and GitOps tool.
+
+Its purpose is to continuously compare the desired application configuration in Git with the actual Kubernetes deployment.
+
+When Jenkins updates the GitOps repository with new image versions, ArgoCD detects the change and synchronizes Kubernetes.
+
+### Where is ArgoCD installed?
+
+ArgoCD is installed directly inside the EKS cluster as Kubernetes Pods.
+
+Use a separate namespace:
+
+```text
+EKS Cluster: shopilotai
+
+Namespace: argocd
+  ├── ArgoCD Server
+  ├── ArgoCD Repo Server
+  ├── Application Controller
+  ├── Redis
+  └── Supporting components
+```
+
+Install using Helm:
+
+```bash
+kubectl create namespace argocd
+```
+
+Add the ArgoCD Helm repository:
+
+```bash
+helm repo add argo https://argoproj.github.io/argo-helm
+
+helm repo update
+```
+
+Install ArgoCD using a reviewed values file:
+
+```bash
+helm install argocd argo/argo-cd \
+  --namespace argocd \
+  --values argocd-values.yaml
+```
+
+Verify:
+
+```bash
+kubectl get pods -n argocd
+```
+
+### How ArgoCD works
+
+1. ArgoCD connects to the GitOps repository.
+2. It reads Kubernetes YAML manifests or Helm charts.
+3. It compares Git configuration with the live cluster.
+4. It detects differences.
+5. It synchronizes the cluster to match Git.
+6. It reports deployment health and synchronization status.
+
+### Important distinction
+
+Jenkins builds and publishes images.
+
+ArgoCD deploys those images into Kubernetes.
+
+Jenkins must not directly deploy the application using `kubectl` or SSH.
+
+---
+
+## Step 7 – Deploy the AI Application
+
+Create an application namespace:
+
+```bash
+kubectl create namespace ai-app
+```
+
+Recommended application components:
+
+| Component | Technology |
+|---|---|
+| Backend | FastAPI |
+| Frontend | Next.js |
+| Database | PostgreSQL / AWS RDS |
+| Container Registry | AWS ECR |
+| Deployment Manager | ArgoCD |
+
+Recommended Kubernetes resources:
+
+```text
+ai-app/
+  ├── backend-deployment.yaml
+  ├── backend-service.yaml
+  ├── frontend-deployment.yaml
+  ├── frontend-service.yaml
+  ├── ingress.yaml
+  ├── configmap.yaml
+  └── service-account.yaml
+```
+
+Use:
+- Readiness probes.
+- Liveness probes.
+- Resource requests and limits.
+- Secure secrets management.
+- Rolling update strategy.
+- HTTPS ingress.
+
+PostgreSQL can run on AWS RDS rather than inside Kubernetes for easier database management and persistence.
+
+---
+
+# 4. Complete CI/CD Workflow
+
+```text
+1. Developer pushes code to GitHub
+                 |
+                 v
+2. GitHub webhook triggers Jenkins
+                 |
+                 v
+3. Jenkins creates temporary agent Pod
+                 |
+                 v
+4. Checkout source code
+                 |
+                 v
+5. Install dependencies
+                 |
+                 v
+6. Run unit and integration tests
+                 |
+                 v
+7. Run code quality checks
+                 |
+                 v
+8. Build images using BuildKit
+                 |
+                 v
+9. Scan images using Trivy
+                 |
+                 v
+10. Push images to AWS ECR
+                 |
+                 v
+11. Update image versions in GitOps repository
+                 |
+                 v
+12. ArgoCD detects Git changes
+                 |
+                 v
+13. ArgoCD synchronizes Kubernetes
+                 |
+                 v
+14. Kubernetes performs rolling deployment
+                 |
+                 v
+15. Verify application health
+```
+
+---
+
+# 5. Final Installation Location Reference
+
+| Component | Installation Location |
+|---|---|
+| AWS CLI | Ubuntu laptop |
+| kubectl | Ubuntu laptop |
+| Helm | Ubuntu laptop |
+| EKS | AWS-managed Kubernetes service |
+| ECR | AWS-managed container registry |
+| Jenkins Controller | EKS / jenkins namespace |
+| Jenkins Agents | Temporary EKS Pods |
+| BuildKit | Jenkins Build Agent Pods |
+| Trivy | Jenkins Build Agent Pods |
+| ArgoCD | EKS / argocd namespace |
+| FastAPI | EKS / ai-app namespace |
+| Next.js | EKS / ai-app namespace |
+| PostgreSQL | AWS RDS |
+| Docker Images | AWS ECR |
+| Application Source | GitHub |
+| GitOps Configuration | GitHub |
+
+---
+
+# 6. Final Expected Result
+
+The completed architecture should support:
+
+1. Automatic CI execution whenever code is pushed to GitHub.
+2. Dynamic Kubernetes build agents.
+3. Automated backend and frontend Docker image builds.
+4. Security scanning before image publication.
+5. Automatic publishing to AWS ECR.
+6. Automatic GitOps repository updates.
+7. ArgoCD-based continuous deployment.
+8. Kubernetes rolling deployments.
+9. Application health monitoring.
+10. Controlled rollback and recovery.
+
+**Final Goal:** A fully automated CI/CD pipeline in which Jenkins handles Continuous Integration and ArgoCD handles Continuous Deployment, with AWS EKS running the workloads and AWS ECR storing the container images.
+
+
+
+
+
+
+
+
+
+
+
 # Continuous Delivery (CD) Pipeline: Security and Deployment Tasks
 
 ## Overview
