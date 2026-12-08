@@ -23,7 +23,7 @@ Deploy an AI application on AWS using a production-oriented CI/CD pipeline.
 ---
 
 # 2. Overall Architecture
-
+<img width="985" height="688" alt="image" src="https://github.com/user-attachments/assets/9d4b6297-2c9c-4ca8-8c43-03faf0b3638d" />
 ```mermaid
                     flowchart TB
     GH["GitHub<br/>Application Source Code"]
