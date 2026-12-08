@@ -24,54 +24,47 @@ Deploy an AI application on AWS using a production-oriented CI/CD pipeline.
 
 # 2. Overall Architecture
 
-```text
-                    DEVELOPER
-                        |
-                        v
-                  GITHUB REPOSITORY
-                        |
-                   Webhook Trigger
-                        |
-                        v
-              +----------------------+
-              | AWS EKS: shopilotai  |
-              |                      |
-              |  Namespace: jenkins  |
-              |                      |
-              |  Jenkins Controller |
-              |         |            |
-              |  Temporary Agents    |
-              |         |            |
-              |      BuildKit        |
-              |         |            |
-              |       Trivy           |
-              +----------|-----------+
-                         |
-                         v
-                    AWS ECR
-               +----------------+
-               | Backend Image  |
-               | Frontend Image |
-               +----------------+
-                         |
-                         v
-                 GITOPS REPOSITORY
-                         |
-                         v
-              +----------------------+
-              | AWS EKS: shopilotai  |
-              |                      |
-              |  Namespace: argocd   |
-              |                      |
-              |       ArgoCD         |
-              |          |           |
-              |          v           |
-              |  Namespace: ai-app   |
-              |                      |
-              |    FastAPI Backend   |
-              |    Next.js Frontend  |
-              |    PostgreSQL/RDS    |
-              +----------------------+
+```mermaid
+                    flowchart TB
+    GH["GitHub<br/>Application Source Code"]
+    
+    subgraph EKS["AWS EKS Cluster: shopilotai"]
+        subgraph J["Namespace: jenkins"]
+            JC["Jenkins Controller"]
+            JA["Temporary Build Agents"]
+            BK["BuildKit"]
+            JC --> JA --> BK
+        end
+
+        subgraph A["Namespace: argocd"]
+            AS["ArgoCD Server"]
+            RS["ArgoCD Repo Server"]
+            AC["ArgoCD Application Controller"]
+        end
+
+        subgraph APP["Namespace: ai-app"]
+            BE["FastAPI Backend"]
+            FE["Next.js Frontend"]
+        end
+
+        subgraph DB["Namespace: database (Optional)"]
+            PG["PostgreSQL"]
+        end
+    end
+
+    ECR["Amazon ECR<br/>Docker Image Registry"]
+    GITOPS["GitHub<br/>GitOps Repository"]
+    RDS["Amazon RDS PostgreSQL"]
+    CW["Amazon CloudWatch"]
+
+    GH -->|"Webhook / Checkout"| JC
+    BK -->|"Push Docker Images"| ECR
+    JC -->|"Update Image Tags"| GITOPS
+    GITOPS -->|"Watch Repository"| AC
+    AC -->|"Deploy / Sync"| APP
+    BE -->|"Production DB Connection"| RDS
+    APP --> CW
+    EKS --> CW
 ```
 
 For this initial implementation, Jenkins, ArgoCD and the AI application will share the existing EKS cluster but run in separate namespaces.
