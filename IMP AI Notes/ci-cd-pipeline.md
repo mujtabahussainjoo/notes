@@ -23,6 +23,8 @@ Deploy an AI application on AWS using a production-oriented CI/CD pipeline.
 ---
 
 # 2. Overall Architecture
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/5937bd70-b4c0-4e81-85b5-6613205c6b6b" />
+
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/043d70d3-bf5e-47bf-a3c7-1c98d9e1a484" />
 
 <img width="985" height="688" alt="image" src="https://github.com/user-attachments/assets/9d4b6297-2c9c-4ca8-8c43-03faf0b3638d" />
