@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenAI Engineering Interview — Q&A Guide</title>
+<style>
+:root{--ink:#17243b;--muted:#64748b;--line:#dce5f0;--paper:#f4f7fb;--blue:#155eef;--navy:#102a56;--teal:#087e8b;--soft:#eaf1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102a56,#155eef);color:white;padding:42px max(22px,calc((100% - 1100px)/2)) 34px}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:800;color:#bcd0ff}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.15;margin:10px 0}
+header p{max-width:780px;color:#e2eaff;margin:12px 0 0}
+main{max-width:1100px;margin:28px auto;padding:0 20px 60px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+input,select,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:white}
+select,.toolbtn{padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);cursor:pointer}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.group-title{display:flex;align-items:center;gap:12px;margin:30px 0 12px;color:var(--navy);font-size:1.1rem}
+.group-title:after{content:"";height:1px;background:var(--line);flex:1}
+.qa{background:white;border:1px solid var(--line);border-radius:16px;margin:12px 0;box-shadow:0 4px 14px #18345b08;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;font-weight:750;font-size:1.02rem}
+summary::-webkit-details-marker{display:none}.num{flex:0 0 34px;height:34px;border-radius:10px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-weight:800}
+.chev{margin-left:auto;color:var(--muted);transition:.2s}details[open] .chev{transform:rotate(180deg)}
+.answer{padding:0 22px 22px 68px;color:#26364d}
+.answer p{margin:8px 0 12px}.answer ul,.answer ol{padding-left:22px;margin:7px 0 13px}
+.answer li{margin:5px 0}.answer h4{color:var(--navy);margin:16px 0 5px;font-size:.96rem}
+.callout{background:#f0f7ff;border-left:4px solid var(--blue);padding:12px 15px;border-radius:8px;margin:12px 0}
+strong{color:#132c54}.tag{display:inline-block;background:#e8f7f5;color:#087e8b;border-radius:99px;padding:3px 9px;font-size:.75rem;font-weight:800;margin:0 0 8px}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:32px}
+@media(max-width:650px){header{padding:30px 20px}main{padding:0 12px 40px}.answer{padding:0 16px 18px}.num{flex-basis:30px;height:30px}summary{padding:15px;font-size:.96rem}}
+.bm{flex:0 0 30px;height:30px;border:0;border-radius:8px;background:none;color:#9fb0c6;cursor:pointer;font-size:17px;line-height:1;padding:0}
+.bm:hover{color:var(--blue);background:var(--soft)}
+.qa.bookmarked{border-color:#f0cf6b}.qa.bookmarked .bm{color:#de790d}
+.toolbtn.active{background:var(--soft);border-color:var(--blue);color:var(--blue);font-weight:700}
+@media print{body{background:white}.toolbar{display:none}.bm{display:none}.qa{break-inside:avoid;box-shadow:none}details .answer{display:block}details:not([open]) .answer{display:block}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Interview preparation • Generative AI / LLM Engineering</div>
+ <h1>GenAI Engineering Interview Q&A</h1>
+ <p>Production-minded answers covering evaluation, leadership, prioritization, model selection, RAG, API security, observability, latency, and safe releases. Examples are aligned to an enterprise support assistant integrated with Magento APIs.</p>
+</header>
+<main>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Search questions or answers…">
+  <select id="category"><option value="all">All topics</option><option>Evaluation & quality</option><option>Leadership & delivery</option><option>Architecture & integration</option><option>Security & access</option><option>Performance & cost</option><option>Deployment & operations</option></select>
+  <button class="toolbtn" id="expand">Expand all</button><button class="toolbtn" id="collapse">Collapse all</button><button class="toolbtn" id="bmtoggle" title="Show only bookmarked questions">☆ Bookmarks</button>
+ </div>
+ <p class="meta" id="count">15 interview questions</p>
+ <section>
+ <h2 class="group-title">01 · Evaluation & quality</h2>
+ <details class="qa" data-category="Evaluation & quality" open><summary><span class="num">1</span>What’s your strategy for model evaluation when ground truth is noisy or delayed in production?<span class="chev">⌄</span></summary><div class="answer">
+ <p>When labels are noisy or delayed, I don't rely only on offline accuracy. I combine a small, carefully reviewed labelled set with proxy metrics, operational outcomes, and human feedback. I also track the confidence and provenance of each signal, because a proxy is not the same as ground truth.</p>
+ <h4>What I measure</h4><ul><li><strong>RAG:</strong> retrieval hit rate, context precision/recall, source coverage, faithfulness, and answer relevance.</li><li><strong>Agents:</strong> correct tool selection, tool-call success, argument validity, policy compliance, task completion, and escalation rate.</li><li><strong>Product outcomes:</strong> issue resolution, repeat-contact rate, customer satisfaction, abandonment, and time to resolution.</li><li><strong>System health:</strong> latency percentiles, error rate, token usage, and cost per resolved task.</li></ul>
+ <p>For example, in a support assistant, a successful tool call is only an intermediate signal. The stronger outcome is whether the customer's issue was actually resolved without a repeat contact. I correlate the conversation with later support-ticket outcomes and periodically sample conversations for human review.</p>
+ <p>To handle delayed labels, I maintain rolling evaluation windows and report metrics by cohort, intent, model version, and release. I use confidence intervals and minimum sample sizes, avoid treating missing labels as failures or successes, and keep a human-adjudicated golden set for calibration.</p>
+ <div class="callout"><strong>Interview takeaway:</strong> Use proxies for fast feedback, delayed business outcomes for validation, and human-reviewed samples to detect when the proxies stop representing real quality.</div>
+ </div></details>
+ <details class="qa" data-category="Leadership & delivery"><summary><span class="num">2</span>Describe how you lead and coach a team: standards, code reviews, and technical mentorship.<span class="chev">⌄</span></summary><div class="answer">
+ <p>I lead by making engineering quality repeatable rather than depending on individual preferences. I agree on standards with the team, explain why they matter, and reinforce them through practical reviews and pairing.</p>
+ <ul><li><strong>Standards:</strong> modular boundaries for orchestration, retrieval, persistence, API integrations, and business rules; typed schemas; configuration and secrets outside source code; structured logging; tests; and clear ownership.</li><li><strong>Code reviews:</strong> review correctness, security, failure handling, observability, maintainability, and test coverage—not just formatting. For AI changes, also review prompts, tool permissions, evaluation evidence, and fallback behaviour.</li><li><strong>Mentorship:</strong> use pairing, design walkthroughs, small ownership opportunities, and actionable feedback. Explain trade-offs instead of simply requesting changes.</li><li><strong>Team learning:</strong> maintain reusable examples, run post-incident reviews without blame, and share lessons from production metrics.</li></ul>
+ <p>For an agent workflow, for example, I would ask the author to show that tool arguments are schema-validated, authorization is checked outside the LLM, retries are bounded, and regression tests cover both successful and failed tool calls.</p>
+ </div></details>
+ <details class="qa" data-category="Leadership & delivery"><summary><span class="num">3</span>How have you managed demand prioritization across multiple business stakeholders and competing asks?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I use a transparent intake process so requests can be compared objectively. For every request, I capture the business problem, affected users, expected measurable outcome, urgency, risk, data readiness, dependencies, and estimated effort.</p>
+ <p>I then prioritize using a simple scorecard: business impact and reach, urgency, confidence in the expected benefit, implementation effort, and operational or regulatory risk. High-impact, low-effort work is usually a candidate for an early delivery; high-risk work needs stronger discovery and controls.</p>
+ <p>I validate priorities with stakeholders, make trade-offs visible, and maintain a roadmap with a clear owner and success metric. If a request is not selected, I explain why and record what evidence or capacity would change the decision.</p>
+ <div class="callout"><strong>Example:</strong> A policy FAQ improvement may be delivered before an automated refund action because it is lower risk and can be evaluated quickly. A refund workflow requires stronger authorization, confirmation, audit, and rollback planning.</div>
+ </div></details>
+ <details class="qa" data-category="Evaluation & quality"><summary><span class="num">4</span>Give an example of improving quality-cost-latency trade-offs in an LLM application you built.<span class="chev">⌄</span></summary><div class="answer">
+ <p>I treat quality, latency, and cost as connected constraints. I first establish a baseline by intent: answer quality, retrieval quality, end-to-end latency, token usage, and cost per request. Then I optimize the largest measured bottleneck rather than changing several components at once.</p>
+ <ul><li>Route simple classification or FAQ requests to a smaller, faster model; reserve a stronger model for complex reasoning.</li><li>Reduce prompt size through conversation summarization and selective context retrieval.</li><li>Improve RAG chunking, metadata filters, top-k selection, and reranking only where evaluation shows a benefit.</li><li>Cache safe, repeatable results and avoid caching user-specific or rapidly changing transactional data.</li><li>Use deterministic code for validation and business rules instead of spending tokens on tasks that do not need an LLM.</li></ul>
+ <p>I compare each change against a fixed evaluation set and a production canary. I keep it only if quality remains within an agreed threshold while latency or cost improves. I would report measured before-and-after numbers from telemetry rather than claim an unverified percentage gain.</p>
+ </div></details>
+ <details class="qa" data-category="Evaluation & quality"><summary><span class="num">5</span>How have you framed business problems into measurable GenAI/ML outcomes and evaluation plans?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I start with the business decision or workflow that should improve—not with the choice of model. I define the user, current pain, baseline, target outcome, constraints, and how success will be measured.</p>
+ <p>For a support assistant, the objective might be to reduce time spent resolving routine customer questions while maintaining answer correctness and safe handling of account data. The evaluation plan would include:</p>
+ <ul><li><strong>Business:</strong> resolution rate, repeat-contact rate, escalation rate, and customer satisfaction.</li><li><strong>Quality:</strong> answer correctness, faithfulness, retrieval relevance, and tool execution correctness.</li><li><strong>Operations:</strong> p50/p95 latency, availability, error rate, and cost per resolved conversation.</li><li><strong>Safety:</strong> unauthorized data access, policy violations, and incorrect high-impact actions.</li></ul>
+ <p>I define a baseline and target with stakeholders, create representative test cases, and set release gates. After launch, I review metrics by intent and customer cohort so an overall average does not hide a failing use-case.</p>
+ </div></details>
+ <details class="qa" data-category="Deployment & operations"><summary><span class="num">6</span>Describe your approach to productionizing models: monitoring, drift detection, and maintenance ownership.<span class="chev">⌄</span></summary><div class="answer">
+ <p>I treat productionization as a lifecycle: versioned deployment, observability, evaluation, incident response, and controlled updates. I capture model and prompt versions, request identifiers, latency, token usage, retrieval references, tool outcomes, and error categories. Sensitive inputs and outputs must be redacted or handled under the organization's retention policy.</p>
+ <p>For drift, I monitor changes in query and intent distributions, retrieval scores, no-result rates, user feedback, escalation rates, and outcome metrics. A change in input distribution is a warning signal; it does not by itself prove model-quality degradation. I validate it with sampled human review and a stable evaluation set.</p>
+ <p>Each service and model version has an owner, SLOs, dashboards, alerts, runbooks, and a rollback path. I also schedule dependency, prompt, index, and model reviews, and investigate regressions by separating model, retrieval, tool, and infrastructure causes.</p>
+ </div></details>
+ <details class="qa" data-category="Architecture & integration"><summary><span class="num">7</span>How do you decide between classical ML versus LLM/RAG/agents for a new banking use-case?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I start with the nature of the problem, the cost of an incorrect result, the data available, and the need for explainability.</p>
+ <ul><li><strong>Classical ML:</strong> structured prediction such as fraud scoring, churn prediction, risk ranking, or forecasting—provided there is suitable labelled data and a measurable target.</li><li><strong>LLM:</strong> language understanding, summarization, extraction, drafting, and conversational interfaces.</li><li><strong>RAG:</strong> answering questions over approved, changing documents where sources and citations matter.</li><li><strong>Agents:</strong> multi-step workflows that need tool selection or orchestration. Use them only when the workflow benefits from flexibility; keep critical decisions deterministic.</li></ul>
+ <p>In banking, I would not let an LLM independently approve a loan, transfer money, or make a regulated eligibility decision. It may assist an employee by retrieving policy, summarizing evidence, or preparing a recommendation, while validated systems and authorized people retain the decision.</p>
+ <p>I would compare options with a proof of concept using representative data, evaluate accuracy, explainability, latency, cost, security, and operational complexity, and choose the simplest approach that meets the requirements.</p>
+ </div></details>
+ <details class="qa" data-category="Architecture & integration"><summary><span class="num">8</span>What reusable DS/AI components have you built to accelerate second use-cases across domains?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I focus on reusable capability layers rather than copying an entire application. Useful shared components include:</p>
+ <ul><li>LLM provider adapters with consistent timeout, retry, streaming, and token-usage interfaces.</li><li>RAG ingestion and retrieval pipelines with chunking, embeddings, metadata, versioning, and source citations.</li><li>Agent/tool interfaces with typed input and output schemas, authorization hooks, idempotency, and audit events.</li><li>Conversation state and memory abstractions with explicit retention and tenant isolation.</li><li>Evaluation harnesses, golden datasets, regression tests, and prompt/model version tracking.</li><li>Observability middleware for traces, metrics, correlation IDs, and redaction.</li></ul>
+ <p>Each component needs documented contracts, configuration, tests, and extension points. I keep domain-specific policies and business rules outside the shared framework so reuse does not create hidden coupling.</p>
+ </div></details>
+ <details class="qa" data-category="Evaluation & quality"><summary><span class="num">9</span>Tell us how you run disciplined evaluation and guardrails for LLM applications at scale.<span class="chev">⌄</span></summary><div class="answer">
+ <p>I use layered evaluation before and after deployment. First, I maintain a representative dataset covering common requests, edge cases, adversarial inputs, and known failure modes. Each test has an expected behaviour and a scoring rubric.</p>
+ <ul><li><strong>RAG:</strong> context precision/recall, faithfulness, answer relevance, citation correctness, and retrieval coverage.</li><li><strong>Agents:</strong> route and tool selection, schema validity, tool success, state transitions, task completion, and safe stopping.</li><li><strong>Guardrails:</strong> prompt-injection resistance, PII handling, tenant isolation, policy compliance, output schema, and refusal/escalation behaviour.</li><li><strong>Production:</strong> sampled human review, user feedback, incident trends, and outcome metrics.</li></ul>
+ <p>I run regression tests for every prompt, model, retriever, or workflow change. High-risk tool actions are protected by deterministic backend authorization and business rules; an LLM instruction is never treated as a permission grant. I use tools such as Ragas or DeepEval for evaluation, LangSmith for LLM tracing, and OpenTelemetry for end-to-end observability, where appropriate.</p>
+ </div></details>
+ <details class="qa" data-category="Deployment & operations"><summary><span class="num">10</span>Explain a production adoption success where you partnered with engineers to embed AI into workflows.<span class="chev">⌄</span></summary><div class="answer">
+ <p>In my enterprise support-assistant POC, I approached adoption as an engineering integration problem, not just a model demonstration. The workflow connected a storefront experience to an API layer and a FastAPI backend, where the agent could retrieve approved knowledge or call controlled Magento services.</p>
+ <p>I worked through API contracts, request and response schemas, authentication boundaries, persistence, error handling, and observability. I separated read-only actions such as product search and order lookup from sensitive actions such as cancellation, which require ownership checks, eligibility validation, and explicit confirmation.</p>
+ <p>For adoption, I would start with a limited set of low-risk intents, compare the AI-assisted workflow with the existing support process, collect agent and customer feedback, and expand only after quality and operational gates are met. I distinguish a POC from a fully adopted production deployment and describe the evidence available for each.</p>
+ </div></details>
+ </section>
+ <section>
+ <h2 class="group-title">02 · Architecture, security & integration</h2>
+ <details class="qa" data-category="Architecture & integration"><summary><span class="num">11</span>How do you integrate GenAI/LLM systems with enterprise REST APIs and databases reliably?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I treat integrations as product-grade services. I expose stable FastAPI endpoints with typed request/response models, validate inputs, use explicit timeouts, and map downstream errors into predictable application errors. HTTPX can be used for asynchronous service calls with connection pooling.</p>
+ <p>I keep database access and business logic in service/repository layers, not in the prompt. The LLM can request an approved tool, but the backend validates the schema, authenticated identity, resource ownership, permissions, and business rules before executing it. I use bounded retries for transient failures, idempotency keys for operations that may be retried, and audit logs for sensitive actions.</p>
+ <p>For persistence, PostgreSQL can store conversation metadata, workflow state, audit events, and application records. Secrets belong in a secrets manager, not source code. I also add correlation IDs, tracing, rate limits, and contract tests for external APIs.</p>
+ </div></details>
+ <details class="qa" data-category="Leadership & delivery"><summary><span class="num">12</span>How would you start building a shared Data Science & AI horizontal capability in your first 90 days?<span class="chev">⌄</span></summary><div class="answer">
+ <p><strong>Days 1–30 — Discover:</strong> meet product, engineering, data, security, and business stakeholders; map priority workflows; understand current platforms, data access, risks, and existing skills. Establish a baseline of current AI initiatives and identify duplicated effort.</p>
+ <p><strong>Days 31–60 — Establish foundations:</strong> agree on intake and prioritization, reference architecture, model/provider evaluation, security patterns, observability, reusable RAG/tool components, and an evaluation standard. Select one or two high-value, bounded pilots with clear owners and success metrics.</p>
+ <p><strong>Days 61–90 — Prove and scale:</strong> deliver a pilot through a controlled release, measure business and technical outcomes, document lessons, and publish reusable templates and operating practices. Present a roadmap based on evidence, dependencies, risk, and team capacity.</p>
+ <p>The goal is not to centralize every delivery decision. It is to create shared standards and platforms while domain teams retain ownership of their business outcomes.</p>
+ </div></details>
+ <details class="qa" data-category="Security & access"><summary><span class="num">13</span>Should we allow database access to AI? If not, how do we prevent write operations through tools, and how do we update the RAG knowledge source?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I would not give the LLM direct database credentials or unrestricted SQL access. The model should interact with narrowly scoped application tools. The backend—not the model—decides which operations are permitted.</p>
+ <h4>Preventing unauthorized writes</h4><ol><li>Expose separate, allow-listed tools such as <code>get_order</code> or <code>search_products</code>; do not expose a generic SQL execution tool.</li><li>Use a read-only database account for retrieval workloads, with database grants that deny INSERT, UPDATE, and DELETE.</li><li>For any legitimate write workflow, expose a separate command service with strict schemas, authorization, business-rule checks, resource ownership checks, and explicit user confirmation for consequential actions.</li><li>Enforce permissions in the API/service and database. Never rely on a system prompt such as “do not update data” as the security boundary.</li><li>Log actor, tool, resource, decision, and result; add idempotency and approval controls where appropriate.</li></ol>
+ <h4>Updating RAG knowledge</h4><p>RAG content is updated through a separate ingestion pipeline, not by letting the answering agent edit its own vector store. An authorized content owner updates the source document or knowledge portal. A webhook or scheduled job detects the change, validates and parses it, chunks it, generates embeddings, and writes a new version with metadata. The pipeline then runs retrieval tests, activates the new version atomically, retires old chunks, and invalidates relevant caches. Keep an audit trail and a rollback path.</p>
+ <div class="callout"><strong>Key distinction:</strong> The runtime assistant is a consumer of approved knowledge. A separately authenticated ingestion/admin pipeline is responsible for changing that knowledge.</div>
+ </div></details>
+ <details class="qa" data-category="Security & access"><summary><span class="num">14</span>What types of authentication and roles would you provide for APIs?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I separate authentication (who is calling) from authorization (what that caller may do). The exact mechanism depends on the identity provider and whether the caller is a customer, employee, service, or administrator.</p>
+ <ul><li><strong>Customer/user authentication:</strong> OAuth 2.0 / OpenID Connect with short-lived access tokens; validate JWT signature, issuer, audience, expiry, and scopes. Use the platform's established customer identity flow.</li><li><strong>Service-to-service:</strong> OAuth client credentials or workload identity; use mTLS where required for stronger service identity.</li><li><strong>Administrative access:</strong> SSO, MFA, least-privilege roles, and audited privileged actions.</li></ul>
+ <p>Example roles/scopes could be <code>customer:profile:read</code>, <code>customer:orders:read</code>, <code>support:cases:read</code>, <code>support:cases:update</code>, <code>catalog:read</code>, and <code>knowledge:publish</code>. A customer must only access their own orders; a support agent may access assigned cases; a knowledge editor may publish approved documents; and a service account receives only the scopes required by its workflow.</p>
+ <p>Enforce authorization in the API and service layer on every request, including tool calls. Do not let the LLM assign roles or infer permissions from conversation text. Store secrets securely, rotate credentials, apply rate limits, and audit privileged operations.</p>
+ </div></details>
+ </section>
+ <section>
+ <h2 class="group-title">03 · Performance, model choice & operations</h2>
+ <details class="qa" data-category="Performance & cost"><summary><span class="num">15</span>How do you measure latency for the AI application and its API calls?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I measure latency at both the whole-request level and each dependency. Use a correlation/trace ID so a single user request can be followed through the gateway, FastAPI, retrieval, LLM, tools, and database.</p>
+ <ul><li><strong>End-to-end latency:</strong> request received to complete response delivered.</li><li><strong>API latency:</strong> gateway and each backend/downstream call, including Magento REST APIs.</li><li><strong>RAG latency:</strong> query embedding, vector search, metadata filtering, and reranking.</li><li><strong>LLM latency:</strong> time to first token (TTFT), generation duration, and total model-call time.</li><li><strong>Agent latency:</strong> each node/tool duration, number of model turns, retries, and time waiting on external services.</li></ul>
+ <p>For streaming, measure TTFT separately from total completion time. Report p50, p95, and p99—not only averages—along with throughput, timeout rate, and error rate. Instrument FastAPI middleware and HTTPX calls, and use OpenTelemetry traces with a backend such as Jaeger, Tempo, or a cloud observability service. LangSmith can add LLM/agent-level traces.</p>
+ <p>Example: if a request takes 5 seconds overall, tracing may show 0.2s in the API layer, 0.5s in retrieval, 2.8s in the model, and 1.5s in Magento. That tells us where to optimize. Avoid adding component durations blindly when calls run in parallel; use trace spans and critical-path timing.</p>
+ </div></details>
+ <details class="qa" data-category="Performance & cost"><summary><span class="num">16</span>How do you choose the right model for an AI application?<span class="chev">⌄</span></summary><div class="answer">
+ <p>I choose a model using the task requirements and measured evaluation—not popularity or benchmark scores alone. First identify whether the task is classification, extraction, summarization, RAG answer generation, coding, or multi-step reasoning. Then define quality, latency, context-window, cost, privacy, deployment, and availability constraints.</p>
+ <ol><li>Create a representative evaluation set with normal cases, edge cases, multilingual inputs if relevant, and adversarial examples.</li><li>Shortlist models that meet data residency, security, context, and tool/function-calling requirements.</li><li>Run the same prompts and settings across candidates. Measure task-specific quality, structured-output validity, groundedness, tool-selection accuracy, TTFT, total latency, token usage, and cost.</li><li>Test under realistic concurrency and long-context conditions, not just a few manual prompts.</li><li>Choose the smallest/least expensive model that meets the quality and reliability threshold, with a stronger-model fallback only where justified.</li><li>Version the model and configuration, then validate changes through regression tests and a canary rollout.</li></ol>
+ <p>For example, a small model may handle intent classification, while a more capable model handles ambiguous customer questions. A deterministic API should retrieve order status; it should not be delegated to an LLM's parametric knowledge.</p>
+ </div></details>
+ <details class="qa" data-category="Deployment & operations"><summary><span class="num">17</span>Should we deploy the entire change to production and make it live for all users at once? If not, what is the right approach?<span class="chev">⌄</span></summary><div class="answer">
+ <p>No. For a meaningful AI change, I prefer progressive delivery. A change can behave differently with real user traffic, data, concurrency, and edge cases, so a full release to everyone increases the blast radius.</p>
+ <ol><li><strong>Development and CI:</strong> run unit, integration, security, prompt, tool-contract, and evaluation regression tests.</li><li><strong>Staging:</strong> validate against production-like configuration and synthetic or approved test data.</li><li><strong>Shadow mode:</strong> send a copy of eligible requests to the new version without showing its responses or allowing side effects; compare outputs and latency.</li><li><strong>Canary:</strong> enable the new version for a small percentage or internal cohort, with feature flags and strict monitoring.</li><li><strong>Gradual rollout:</strong> increase exposure in stages only when quality, latency, error, cost, and safety metrics remain within thresholds.</li><li><strong>Rollback:</strong> keep the previous model, prompt, workflow, and index version available. Automatically or manually disable the feature if a release gate is breached.</li></ol>
+ <p>For AI systems, I also version prompts, model settings, retrieval configuration, tools, and knowledge indexes. Use tenant/user cohorts and feature flags to control exposure. Never run shadow traffic for tools that can create side effects unless those tools are mocked or safely disabled. For actions such as refunds or cancellations, use explicit confirmation and idempotency even after the feature is generally available.</p>
+ <div class="callout"><strong>Interview takeaway:</strong> Release progressively, measure real behaviour, expand only when release gates pass, and make rollback fast and safe.</div>
+ </div></details>
+ </section>
+ <footer>Prepared as an interview study guide. Adapt examples to the work you personally implemented; distinguish hands-on production experience from POC, proposed design, or tools you would use.</footer>
+</main>
+<script>
+const cards=[...document.querySelectorAll('.qa')], search=document.getElementById('search'), category=document.getElementById('category'), count=document.getElementById('count'), bmToggle=document.getElementById('bmtoggle');
+let bmOnly=false, bookmarks=new Set(JSON.parse(localStorage.getItem('qa-bookmarks')||'[]'));
+const saveBookmarks=()=>localStorage.setItem('qa-bookmarks',JSON.stringify([...bookmarks]));
+function filter(){let q=search.value.toLowerCase(), c=category.value, n=0;cards.forEach(d=>{let ok=(c==='all'||d.dataset.category===c)&&d.innerText.toLowerCase().includes(q)&&(!bmOnly||bookmarks.has(d.dataset.bm));d.style.display=ok?'':'none';if(ok)n++});count.textContent=n+' question'+(n===1?'':'s')+' shown'}
+cards.forEach(d=>{
+ d.dataset.bm=d.querySelector('.num').textContent;
+ const btn=document.createElement('button');btn.type='button';btn.className='bm';btn.title='Bookmark this question';
+ const sync=()=>{const on=bookmarks.has(d.dataset.bm);btn.textContent=on?'★':'☆';d.classList.toggle('bookmarked',on)};
+ sync();
+ btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();bookmarks.has(d.dataset.bm)?bookmarks.delete(d.dataset.bm):bookmarks.add(d.dataset.bm);saveBookmarks();sync();syncToggle();filter()});
+ d.querySelector('.chev').before(btn);
+});
+function syncToggle(){bmToggle.textContent=(bmOnly?'★':'☆')+' Bookmarks ('+bookmarks.size+')';bmToggle.classList.toggle('active',bmOnly)}
+syncToggle();
+bmToggle.onclick=()=>{bmOnly=!bmOnly;syncToggle();filter()};
+search.addEventListener('input',filter);category.addEventListener('change',filter);
+document.getElementById('expand').onclick=()=>cards.forEach(d=>{if(d.style.display!=='none')d.open=true});
+document.getElementById('collapse').onclick=()=>cards.forEach(d=>d.open=false);
+</script>
+</body></html>
